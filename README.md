@@ -11,3 +11,7 @@ It is also used by my colleagues.
 - **Go** — application backend
 - **React** — user interface
 - **Wails 3** — desktop application framework
+
+## Screenshots
+
+![Main Window](./screenshots/main-window.png)

@@ -6,6 +6,7 @@ import (
 	"log"
 	"time"
 
+	"github.com/Yondondon/price-tag-tool/service"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 
@@ -38,7 +39,7 @@ func main() {
 		Name:        "price-tag-tool",
 		Description: "A demo of using raw HTML & CSS",
 		Services: []application.Service{
-			application.NewService(&GreetService{}),
+			application.NewService(service.New()),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),

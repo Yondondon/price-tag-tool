@@ -18,7 +18,11 @@ export function TemplateDetails() {
       {info ? (
         <>
           Колонок: {info.cols}, рядків: {info.rows}, на аркуші: {info.cols * info.rows}. Розмір
-          цінника: {mm.format(info.tagWidthMm)} × {mm.format(info.tagHeightMm)} мм. Без ліній різу.
+          цінника:{" "}
+          <span className="whitespace-nowrap">
+            {mm.format(info.tagWidthMm)} × {mm.format(info.tagHeightMm)} мм
+          </span>
+          . Без ліній різу.
         </>
       ) : (
         <>&nbsp;</>

@@ -3,9 +3,12 @@ package converter
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 	"math"
 	"testing"
+
+	"github.com/pdfcpu/pdfcpu/pkg/api"
 )
 
 // testPDF builds a minimal PDF with one page per given size (in points).
@@ -96,20 +99,33 @@ func TestCompose(t *testing.T) {
 	}
 }
 
+func encrypted(t *testing.T, pdf []byte) []byte {
+	t.Helper()
+	c := conf.Clone()
+	c.UserPW, c.OwnerPW = "user", "owner"
+	var out bytes.Buffer
+	if err := api.Encrypt(context.Background(), bytes.NewReader(pdf), &out, c); err != nil {
+		t.Fatal(err)
+	}
+	return out.Bytes()
+}
+
 func TestComposeErrors(t *testing.T) {
 	tests := []struct {
 		name  string
 		input []byte
 		opts  Options
+		want  error
 	}{
-		{"not a PDF", []byte("hello"), Options{Layout: TemplateLayout()}},
-		{"empty input", nil, Options{Layout: TemplateLayout()}},
-		{"empty layout", testPDF(samePages(1)...), Options{}},
+		{"not a PDF", []byte("hello"), Options{Layout: TemplateLayout()}, ErrInvalidPDF},
+		{"empty input", nil, Options{Layout: TemplateLayout()}, ErrInvalidPDF},
+		{"password protected", encrypted(t, testPDF(samePages(1)...)), Options{Layout: TemplateLayout()}, ErrEncryptedPDF},
+		{"empty layout", testPDF(samePages(1)...), Options{}, ErrInvalidLayout},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			if _, _, err := Compose(context.Background(), tt.input, tt.opts); err == nil {
-				t.Error("expected an error")
+			if _, _, err := Compose(context.Background(), tt.input, tt.opts); !errors.Is(err, tt.want) {
+				t.Errorf("error = %v, want %v", err, tt.want)
 			}
 		})
 	}

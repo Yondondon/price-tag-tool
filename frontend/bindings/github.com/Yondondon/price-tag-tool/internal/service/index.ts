@@ -9,5 +9,6 @@ export {
 export type {
     ConvertRequest,
     ConvertResult,
-    GridInfo
+    GridInfo,
+    TemplateInfo
 } from "./models.js";

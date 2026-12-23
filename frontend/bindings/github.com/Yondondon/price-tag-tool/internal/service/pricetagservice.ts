@@ -9,14 +9,30 @@ import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wails
 // @ts-ignore: Unused imports
 import * as $models from "./models.js";
 
+/**
+ * CalcGrid returns how many tags of the given size fit on a sheet.
+ */
 export function CalcGrid(w: number, h: number): $CancellablePromise<$models.GridInfo> {
-    return $Call.ByID(311902373, w, h);
+    return $Call.ByID(3718700225, w, h);
 }
 
+/**
+ * Convert lays out the tags of the input PDF and saves the result next to it.
+ */
 export function Convert(req: $models.ConvertRequest): $CancellablePromise<$models.ConvertResult> {
-    return $Call.ByID(1224608611, req);
+    return $Call.ByID(3742592103, req);
 }
 
+/**
+ * SelectInputFile asks the user for a PDF. The path is empty if they cancel.
+ */
 export function SelectInputFile(): $CancellablePromise<string> {
-    return $Call.ByID(2260188294);
+    return $Call.ByID(3490160466);
+}
+
+/**
+ * TemplateInfo describes the fixed template.
+ */
+export function TemplateInfo(): $CancellablePromise<$models.TemplateInfo> {
+    return $Call.ByID(1249503786);
 }

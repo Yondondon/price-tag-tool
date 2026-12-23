@@ -1,14 +1,11 @@
+// Package service is the API the frontend calls through Wails bindings.
 package service
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"os"
-	"path/filepath"
-	"strings"
 
 	"github.com/Yondondon/price-tag-tool/internal/converter"
+	"github.com/Yondondon/price-tag-tool/internal/storage"
 )
 
 const (
@@ -35,22 +32,45 @@ type GridInfo struct {
 	Rows int `json:"rows"`
 }
 
+type TemplateInfo struct {
+	Cols        int     `json:"cols"`
+	Rows        int     `json:"rows"`
+	TagWidthMM  float64 `json:"tagWidthMm"`
+	TagHeightMM float64 `json:"tagHeightMm"`
+}
+
 type PriceTagService struct{}
 
 func New() *PriceTagService { return &PriceTagService{} }
 
+// CalcGrid returns how many tags of the given size fit on a sheet.
 func (s *PriceTagService) CalcGrid(w, h float64) GridInfo {
 	cols, rows := converter.CalcGrid(w, h)
 	return GridInfo{Cols: cols, Rows: rows}
 }
 
+// TemplateInfo describes the fixed template.
+func (s *PriceTagService) TemplateInfo() TemplateInfo {
+	l := converter.TemplateLayout()
+	return TemplateInfo{Cols: l.Cols, Rows: l.Rows, TagWidthMM: l.CellW, TagHeightMM: l.CellH}
+}
+
+// Convert lays out the tags of the input PDF and saves the result next to it.
 func (s *PriceTagService) Convert(req ConvertRequest) (ConvertResult, error) {
+	res, err := convert(req)
+	if err != nil {
+		return ConvertResult{}, userError(err)
+	}
+	return res, nil
+}
+
+func convert(req ConvertRequest) (ConvertResult, error) {
 	opts, err := buildOptions(req)
 	if err != nil {
 		return ConvertResult{}, err
 	}
 
-	input, err := readInput(req.InputPath)
+	input, err := storage.Read(req.InputPath)
 	if err != nil {
 		return ConvertResult{}, err
 	}
@@ -60,11 +80,8 @@ func (s *PriceTagService) Convert(req ConvertRequest) (ConvertResult, error) {
 		return ConvertResult{}, err
 	}
 
-	outPath, err := converter.Next(req.InputPath)
+	outPath, err := storage.WriteNextTo(req.InputPath, out)
 	if err != nil {
-		return ConvertResult{}, err
-	}
-	if err := writeNew(outPath, out); err != nil {
 		return ConvertResult{}, err
 	}
 
@@ -85,39 +102,8 @@ func buildOptions(req ConvertRequest) (converter.Options, error) {
 		}
 		return converter.Options{Layout: l, DrawGrid: true}, nil
 	case ModeTemplate:
-		return converter.Options{Layout: converter.TemplateLayout(), DrawGrid: false}, nil
+		return converter.Options{Layout: converter.TemplateLayout()}, nil
 	default:
-		return converter.Options{}, fmt.Errorf("unknown mode %q", req.Mode)
+		return converter.Options{}, errUnknownMode
 	}
-}
-
-func readInput(path string) ([]byte, error) {
-	if strings.TrimSpace(path) == "" {
-		return nil, errors.New("input file is not selected")
-	}
-	if !strings.EqualFold(filepath.Ext(path), ".pdf") {
-		return nil, errors.New("input file should be PDF")
-	}
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return nil, fmt.Errorf("could not read a file: %w", err)
-	}
-	return data, nil
-}
-
-func writeNew(path string, data []byte) error {
-	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
-	if err != nil {
-		return fmt.Errorf("could not create a result file: %w", err)
-	}
-	if _, err := f.Write(data); err != nil {
-		f.Close()
-		os.Remove(path)
-		return fmt.Errorf("could not frite to file: %w", err)
-	}
-	if err := f.Close(); err != nil {
-		os.Remove(path)
-		return fmt.Errorf("could not frite to file: %w", err)
-	}
-	return nil
 }

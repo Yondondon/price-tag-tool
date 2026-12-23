@@ -11,7 +11,7 @@ import {
   PriceTagService,
   type ConvertResult,
   type GridInfo,
-} from "../bindings/github.com/Yondondon/price-tag-tool/service";
+} from "../bindings/github.com/Yondondon/price-tag-tool/internal/service";
 
 type Mode = "grid" | "template";
 type GridHint = { w: number; h: number; info: GridInfo };

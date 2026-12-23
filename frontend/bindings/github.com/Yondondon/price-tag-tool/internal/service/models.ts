@@ -19,3 +19,10 @@ export interface GridInfo {
     "cols": number;
     "rows": number;
 }
+
+export interface TemplateInfo {
+    "cols": number;
+    "rows": number;
+    "tagWidthMm": number;
+    "tagHeightMm": number;
+}

@@ -4,7 +4,7 @@ import (
 	"embed"
 	"log"
 
-	"github.com/Yondondon/price-tag-tool/service"
+	"github.com/Yondondon/price-tag-tool/internal/service"
 	"github.com/wailsapp/wails/v3/pkg/application"
 )
 

@@ -3,9 +3,11 @@ package converter
 import (
 	"bytes"
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/types"
 )
@@ -25,8 +27,11 @@ func init() {
 
 func pageDims(ctx context.Context, pdf []byte) ([]dim, error) {
 	dims, err := api.PageDims(ctx, bytes.NewReader(pdf), conf)
+	if errors.Is(err, pdfcpu.ErrWrongPassword) || errors.Is(err, pdfcpu.ErrEncrypted) {
+		return nil, fmt.Errorf("%w: %w", ErrEncryptedPDF, err)
+	}
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", ErrInvalidPDF, err)
 	}
 
 	out := make([]dim, len(dims))
@@ -56,7 +61,7 @@ func applyStamps(ctx context.Context, base, src []byte, stamps []stamp) ([]byte,
 			types.POINTS,
 		)
 		if err != nil {
-			return nil, fmt.Errorf("сторінка %d: %w", s.SrcPage, err)
+			return nil, fmt.Errorf("page %d: %w", s.SrcPage, err)
 		}
 
 		m[s.Sheet] = append(m[s.Sheet], wm)

@@ -16,9 +16,9 @@ import (
 var conf = model.NewStatelessConfiguration()
 
 func init() {
-	// Stamping falls back to a config file in the user's config dir, which
-	// pdfcpu creates if needed. Keep the app independent of it.
-	api.DisableConfigDir()
+	// conf does not reach the code that reads stamp PDFs: it uses the default
+	// configuration, which pdfcpu would create in the user's config dir.
+	model.ConfigPath = "disable"
 }
 
 func pageDims(ctx context.Context, pdf []byte) ([]dim, error) {

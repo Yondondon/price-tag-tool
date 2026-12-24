@@ -23,14 +23,17 @@ const (
 	templateGapX  = 2.75
 	templateGapY  = 0.0
 
+	ptPerMM = 72.0 / 25.4
+
 	eps = 1e-9
 )
 
 var (
-	ErrInvalidSize = errors.New("price tage size should be positive number")
-	ErrTagTooLarge = errors.New("price tage is too large")
+	ErrInvalidSize = errors.New("price tag size must be a positive number")
+	ErrTagTooLarge = errors.New("price tag is too large")
 )
 
+// Layout places equal cells on an A4 sheet. All sizes are in millimetres.
 type Layout struct {
 	Cols, Rows   int
 	CellW, CellH float64
@@ -43,12 +46,14 @@ func (l Layout) PerSheet() int { return l.Cols * l.Rows }
 
 func (l Layout) Cell(idx int) (row, col int) { return idx / l.Cols, idx % l.Cols }
 
+// CellOrigin returns the top left corner of a cell, measured from the top left of the sheet.
 func (l Layout) CellOrigin(row, col int) (x, y float64) {
 	x = l.MarginLeft + float64(col)*(l.CellW+l.GapX)
 	y = l.MarginTop + float64(row)*(l.CellH+l.GapY)
 	return x, y
 }
 
+// GridLayout fills the printable area with as many tags of the given size as fit.
 func GridLayout(tagW, tagH float64) (Layout, error) {
 	if !validSize(tagW, tagH) {
 		return Layout{}, ErrInvalidSize
@@ -64,6 +69,7 @@ func GridLayout(tagW, tagH float64) (Layout, error) {
 	}, nil
 }
 
+// TemplateLayout is the fixed 3x7 label sheet.
 func TemplateLayout() Layout {
 	return Layout{
 		Cols: templateCols, Rows: templateRows,
@@ -73,6 +79,7 @@ func TemplateLayout() Layout {
 	}
 }
 
+// CalcGrid returns how many tags fit, or zeros if the size is invalid.
 func CalcGrid(tagW, tagH float64) (cols, rows int) {
 	if !validSize(tagW, tagH) {
 		return 0, 0
@@ -88,3 +95,5 @@ func validSize(w, h float64) bool {
 	}
 	return true
 }
+
+func mmToPt(mm float64) float64 { return mm * ptPerMM }

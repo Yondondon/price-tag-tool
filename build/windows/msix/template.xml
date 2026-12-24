@@ -10,24 +10,24 @@
     <Installer
         Path="price-tag-tool"
         Arguments=""
-        InstallLocation="C:\Program Files\My Company\My Product">
+        InstallLocation="C:\Program Files\Personal\Price Tag Tool">
     </Installer>
     <PackageInformation
-        PackageName="My Product"
-        PackageDisplayName="My Product"
-        PublisherName="CN=My Company"
-        PublisherDisplayName="My Company"
-        Version="0.1.0.0"
-        PackageDescription="A price-tag-tool application">
+        PackageName="Price Tag Tool"
+        PackageDisplayName="Price Tag Tool"
+        PublisherName="CN=Personal"
+        PublisherDisplayName="Personal"
+        Version="1.0.0.0"
+        PackageDescription="A simple price tags conversion utility">
         <Capabilities>
             <Capability Name="runFullTrust" />
             
         </Capabilities>
         <Applications>
             <Application
-                Id="com.example.pricetagtool"
-                Description="A price-tag-tool application"
-                DisplayName="My Product"
+                Id="com.personal.pricetagtool"
+                Description="A simple price tags conversion utility"
+                DisplayName="Price Tag Tool"
                 ExecutableName="price-tag-tool"
                 EntryPoint="Windows.FullTrustApplication">
                 
@@ -41,9 +41,9 @@
         </Dependencies>
         <Properties>
             <Framework>false</Framework>
-            <DisplayName>My Product</DisplayName>
-            <PublisherDisplayName>My Company</PublisherDisplayName>
-            <Description>A price-tag-tool application</Description>
+            <DisplayName>Price Tag Tool</DisplayName>
+            <PublisherDisplayName>Personal</PublisherDisplayName>
+            <Description>A simple price tags conversion utility</Description>
             <Logo>Assets\AppIcon.png</Logo>
         </Properties>
     </PackageInformation>

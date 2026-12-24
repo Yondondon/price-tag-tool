@@ -5,7 +5,7 @@
 		<key>CFBundleExecutable</key>
 		<string>price-tag-tool</string>
 		<key>CFBundleGetInfoString</key>
-		<string>This is a comment</string>
+		<string>A simple price tags conversion utility</string>
 		<key>CFBundleIconFile</key>
 		<string>icons</string>
 		<key>CFBundleIconName</key>

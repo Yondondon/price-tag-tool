@@ -17,7 +17,7 @@
         PackageDisplayName="Price Tag Tool"
         PublisherName="CN=Personal"
         PublisherDisplayName="Personal"
-        Version="1.0.0.0"
+        Version="1.1.0.0"
         PackageDescription="A simple price tags conversion utility">
         <Capabilities>
             <Capability Name="runFullTrust" />

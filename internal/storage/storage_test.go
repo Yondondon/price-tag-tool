@@ -14,16 +14,19 @@ func TestRead(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if got, err := Read(upper); err != nil || string(got) != "data" {
-		t.Errorf("Read(%q) = %q, %v", upper, got, err)
+	if got, err := ReadPDF(upper); err != nil || string(got) != "data" {
+		t.Errorf("ReadPDF(%q) = %q, %v", upper, got, err)
+	}
+	if _, err := ReadXLSX(upper); !errors.Is(err, ErrNotXLSX) {
+		t.Errorf("ReadXLSX(%q) error = %v, want %v", upper, err, ErrNotXLSX)
 	}
 	for path, want := range map[string]error{
 		"  ":                              ErrNotSelected,
 		filepath.Join(dir, "tags.txt"):    ErrNotPDF,
 		filepath.Join(dir, "missing.pdf"): ErrRead,
 	} {
-		if _, err := Read(path); !errors.Is(err, want) {
-			t.Errorf("Read(%q) error = %v, want %v", path, err, want)
+		if _, err := ReadPDF(path); !errors.Is(err, want) {
+			t.Errorf("ReadPDF(%q) error = %v, want %v", path, err, want)
 		}
 	}
 }

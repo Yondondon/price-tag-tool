@@ -6,11 +6,13 @@ import { fileName } from "@/lib/path";
 
 type Props = {
   path: string;
+  /** Why the selected file does not suit the current mode. */
+  problem: string | null;
   disabled: boolean;
   onSelect: () => void;
 };
 
-export function FilePicker({ path, disabled, onSelect }: Props) {
+export function FilePicker({ path, problem, disabled, onSelect }: Props) {
   return (
     <section className="space-y-2">
       <Label>Файл із цінниками</Label>
@@ -26,6 +28,7 @@ export function FilePicker({ path, disabled, onSelect }: Props) {
           {path ? fileName(path) : "Файл не вибрано"}
         </span>
       </div>
+      {problem && <p className="text-sm text-destructive">{problem}</p>}
     </section>
   );
 }

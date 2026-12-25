@@ -16,13 +16,6 @@ const (
 	AreaWidthMM  = PageWidthMM - 2*MarginSideMM
 	AreaHeightMM = PageHeightMM - MarginTopMM - MarginBottomMM
 
-	templateCols  = 3
-	templateRows  = 7
-	templateCellW = 63.5
-	templateCellH = 38.1
-	templateGapX  = 2.75
-	templateGapY  = 0.0
-
 	ptPerMM = 72.0 / 25.4
 
 	eps = 1e-9
@@ -69,13 +62,25 @@ func GridLayout(tagW, tagH float64) (Layout, error) {
 	}, nil
 }
 
-// TemplateLayout is the fixed 3x7 label sheet.
-func TemplateLayout() Layout {
+// Template3x7Layout is a sheet of 21 labels.
+func Template3x7Layout() Layout {
 	return Layout{
-		Cols: templateCols, Rows: templateRows,
-		CellW: templateCellW, CellH: templateCellH,
-		GapX: templateGapX, GapY: templateGapY,
+		Cols: 3, Rows: 7,
+		CellW: 63.5, CellH: 38.1,
+		GapX:       2.75,
 		MarginLeft: MarginSideMM, MarginTop: MarginTopMM,
+	}
+}
+
+// Template2x5Layout is a sheet of 10 labels. The margins of the real sheet are
+// 5/6 and 8/9 mm; the layout averages them to stay symmetric, so that the sheet
+// can be put into the printer either way round.
+func Template2x5Layout() Layout {
+	return Layout{
+		Cols: 2, Rows: 5,
+		CellW: 96, CellH: 56,
+		GapX:       6,
+		MarginLeft: 6, MarginTop: 8.5,
 	}
 }
 
@@ -96,4 +101,5 @@ func validSize(w, h float64) bool {
 	return true
 }
 
-func mmToPt(mm float64) float64 { return mm * ptPerMM }
+// MMToPt converts millimetres to PDF points.
+func MMToPt(mm float64) float64 { return mm * ptPerMM }

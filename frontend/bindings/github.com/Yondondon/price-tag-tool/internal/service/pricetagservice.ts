@@ -17,22 +17,22 @@ export function CalcGrid(w: number, h: number): $CancellablePromise<$models.Grid
 }
 
 /**
- * Convert lays out the tags of the input PDF and saves the result next to it.
+ * Convert lays out the tags of the input file and saves the result next to it.
  */
 export function Convert(req: $models.ConvertRequest): $CancellablePromise<$models.ConvertResult> {
     return $Call.ByID(3742592103, req);
 }
 
 /**
- * SelectInputFile asks the user for a PDF. The path is empty if they cancel.
+ * SelectInputFile asks the user for a PDF or .xlsx. The path is empty if they cancel.
  */
 export function SelectInputFile(): $CancellablePromise<string> {
     return $Call.ByID(3490160466);
 }
 
 /**
- * TemplateInfo describes the fixed template.
+ * TemplateInfo describes one of the fixed templates.
  */
-export function TemplateInfo(): $CancellablePromise<$models.TemplateInfo> {
-    return $Call.ByID(1249503786);
+export function TemplateInfo(template: string): $CancellablePromise<$models.TemplateInfo> {
+    return $Call.ByID(1249503786, template);
 }

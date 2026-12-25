@@ -7,7 +7,7 @@ import (
 
 // buildSheets builds a PDF with one A4 page per content stream; nil gives a blank page.
 func buildSheets(contents [][]byte) []byte {
-	w, h := mmToPt(PageWidthMM), mmToPt(PageHeightMM)
+	w, h := MMToPt(PageWidthMM), MMToPt(PageHeightMM)
 	n := len(contents)
 
 	var out bytes.Buffer

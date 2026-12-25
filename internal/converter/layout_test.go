@@ -49,8 +49,8 @@ func TestGridLayout(t *testing.T) {
 	}
 }
 
-func TestTemplateLayoutFitsPrintableArea(t *testing.T) {
-	l := TemplateLayout()
+func TestTemplate3x7LayoutFitsPrintableArea(t *testing.T) {
+	l := Template3x7Layout()
 	if l.PerSheet() != 21 {
 		t.Errorf("PerSheet() = %d, want 21", l.PerSheet())
 	}
@@ -64,8 +64,22 @@ func TestTemplateLayoutFitsPrintableArea(t *testing.T) {
 	}
 }
 
+func TestTemplate2x5LayoutIsSymmetric(t *testing.T) {
+	l := Template2x5Layout()
+	if l.PerSheet() != 10 {
+		t.Errorf("PerSheet() = %d, want 10", l.PerSheet())
+	}
+	x, y := l.CellOrigin(l.Rows-1, l.Cols-1)
+	if right := PageWidthMM - x - l.CellW; math.Abs(right-l.MarginLeft) > eps {
+		t.Errorf("right margin = %v mm, left = %v mm", right, l.MarginLeft)
+	}
+	if bottom := PageHeightMM - y - l.CellH; math.Abs(bottom-l.MarginTop) > eps {
+		t.Errorf("bottom margin = %v mm, top = %v mm", bottom, l.MarginTop)
+	}
+}
+
 func TestCellPositions(t *testing.T) {
-	l := TemplateLayout()
+	l := Template3x7Layout()
 	row, col := l.Cell(4)
 	if row != 1 || col != 1 {
 		t.Fatalf("Cell(4) = %d, %d; want 1, 1", row, col)

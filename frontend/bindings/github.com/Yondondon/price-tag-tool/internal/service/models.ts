@@ -4,13 +4,14 @@
 export interface ConvertRequest {
     "inputPath": string;
     "mode": string;
+    "template": string;
     "tagWidthMm": number;
     "tagHeightMm": number;
 }
 
 export interface ConvertResult {
     "outputPath": string;
-    "inputPages": number;
+    "tags": number;
     "outputPages": number;
     "perSheet": number;
 }

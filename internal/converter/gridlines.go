@@ -58,13 +58,13 @@ func contentStream(segs []segment) []byte {
 	if len(segs) == 0 {
 		return nil
 	}
-	pageH := mmToPt(PageHeightMM)
+	pageH := MMToPt(PageHeightMM)
 	var b bytes.Buffer
 	fmt.Fprintf(&b, "q\n%.3f w\n2 J\n0 G\n", gridLineWidthPt)
 	for _, s := range segs {
 		fmt.Fprintf(&b, "%.3f %.3f m %.3f %.3f l S\n",
-			mmToPt(s.x1), pageH-mmToPt(s.y1),
-			mmToPt(s.x2), pageH-mmToPt(s.y2))
+			MMToPt(s.x1), pageH-MMToPt(s.y1),
+			MMToPt(s.x2), pageH-MMToPt(s.y2))
 	}
 	b.WriteString("Q\n")
 	return b.Bytes()

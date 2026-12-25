@@ -10,7 +10,7 @@ export function ConvertSuccess({ result }: { result: ConvertResult }) {
       <AlertTitle>Готово</AlertTitle>
       <AlertDescription>
         <p>
-          Цінників: {result.inputPages}, аркушів: {result.outputPages}, на аркуші: до{" "}
+          Цінників: {result.tags}, аркушів: {result.outputPages}, на аркуші: до{" "}
           {result.perSheet}
         </p>
         <p className="break-all">Збережено: {result.outputPath}</p>
@@ -24,7 +24,9 @@ export function ErrorAlert({ message }: { message: string }) {
     <Alert variant="destructive">
       <CircleAlert />
       <AlertTitle>Помилка</AlertTitle>
-      <AlertDescription>{message}</AlertDescription>
+      <AlertDescription className="max-h-48 overflow-y-auto wrap-anywhere whitespace-pre-line">
+        {message}
+      </AlertDescription>
     </Alert>
   );
 }

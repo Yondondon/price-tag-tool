@@ -66,8 +66,8 @@ func Compose(ctx context.Context, input []byte, opts Options) ([]byte, Result, e
 	}
 	base := buildSheets(contents)
 
-	pageH := mmToPt(PageHeightMM)
-	cellW, cellH := mmToPt(l.CellW), mmToPt(l.CellH)
+	pageH := MMToPt(PageHeightMM)
+	cellW, cellH := MMToPt(l.CellW), MMToPt(l.CellH)
 
 	stamps := make([]stamp, 0, n)
 	for i, d := range dims {
@@ -83,8 +83,8 @@ func Compose(ctx context.Context, input []byte, opts Options) ([]byte, Result, e
 		stamps = append(stamps, stamp{
 			Sheet:   i/perSheet + 1,
 			SrcPage: i + 1,
-			X:       mmToPt(xMM) + (cellW-w)/2,
-			Y:       pageH - mmToPt(yMM) - cellH + (cellH-h)/2,
+			X:       MMToPt(xMM) + (cellW-w)/2,
+			Y:       pageH - MMToPt(yMM) - cellH + (cellH-h)/2,
 			Scale:   scale,
 		})
 	}

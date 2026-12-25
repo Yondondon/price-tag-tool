@@ -56,7 +56,7 @@ func TestCompose(t *testing.T) {
 		t.Fatal(err)
 	}
 	gridOpts := Options{Layout: grid, DrawGrid: true}
-	templateOpts := Options{Layout: TemplateLayout()}
+	templateOpts := Options{Layout: Template3x7Layout()}
 
 	tests := []struct {
 		name   string
@@ -91,7 +91,7 @@ func TestCompose(t *testing.T) {
 				t.Fatalf("output has %d pages, want %d", len(dims), tt.sheets)
 			}
 			for i, d := range dims {
-				if math.Abs(d.W-mmToPt(PageWidthMM)) > 0.01 || math.Abs(d.H-mmToPt(PageHeightMM)) > 0.01 {
+				if math.Abs(d.W-MMToPt(PageWidthMM)) > 0.01 || math.Abs(d.H-MMToPt(PageHeightMM)) > 0.01 {
 					t.Errorf("sheet %d is %v x %v pt, want A4", i+1, d.W, d.H)
 				}
 			}
@@ -117,9 +117,9 @@ func TestComposeErrors(t *testing.T) {
 		opts  Options
 		want  error
 	}{
-		{"not a PDF", []byte("hello"), Options{Layout: TemplateLayout()}, ErrInvalidPDF},
-		{"empty input", nil, Options{Layout: TemplateLayout()}, ErrInvalidPDF},
-		{"password protected", encrypted(t, testPDF(samePages(1)...)), Options{Layout: TemplateLayout()}, ErrEncryptedPDF},
+		{"not a PDF", []byte("hello"), Options{Layout: Template3x7Layout()}, ErrInvalidPDF},
+		{"empty input", nil, Options{Layout: Template3x7Layout()}, ErrInvalidPDF},
+		{"password protected", encrypted(t, testPDF(samePages(1)...)), Options{Layout: Template3x7Layout()}, ErrEncryptedPDF},
 		{"empty layout", testPDF(samePages(1)...), Options{}, ErrInvalidLayout},
 	}
 	for _, tt := range tests {

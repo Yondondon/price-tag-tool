@@ -1,4 +1,4 @@
-// Package storage reads source PDFs and writes converted ones next to them.
+// Package storage reads source files and writes converted ones next to them.
 package storage
 
 import (
@@ -11,24 +11,31 @@ import (
 )
 
 const (
-	pdfExt = ".pdf"
-	suffix = "_converted"
+	pdfExt  = ".pdf"
+	xlsxExt = ".xlsx"
+	suffix  = "_converted"
 )
 
 var (
 	ErrNotSelected = errors.New("input file is not selected")
 	ErrNotPDF      = errors.New("input file is not a PDF")
+	ErrNotXLSX     = errors.New("input file is not an .xlsx")
 	ErrRead        = errors.New("could not read the input file")
 	ErrWrite       = errors.New("could not write the result file")
 )
 
-// Read returns the content of the PDF at path.
-func Read(path string) ([]byte, error) {
+// ReadPDF returns the content of the PDF at path.
+func ReadPDF(path string) ([]byte, error) { return read(path, pdfExt, ErrNotPDF) }
+
+// ReadXLSX returns the content of the .xlsx at path.
+func ReadXLSX(path string) ([]byte, error) { return read(path, xlsxExt, ErrNotXLSX) }
+
+func read(path, ext string, errType error) ([]byte, error) {
 	if strings.TrimSpace(path) == "" {
 		return nil, ErrNotSelected
 	}
-	if !strings.EqualFold(filepath.Ext(path), pdfExt) {
-		return nil, ErrNotPDF
+	if !strings.EqualFold(filepath.Ext(path), ext) {
+		return nil, errType
 	}
 	data, err := os.ReadFile(path)
 	if err != nil {

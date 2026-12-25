@@ -6,14 +6,26 @@ import { FilePicker } from "@/components/FilePicker";
 import { GridSettings } from "@/components/GridSettings";
 import { ModeTabs } from "@/components/ModeTabs";
 import { TemplateDetails } from "@/components/TemplateDetails";
+import { TemplateTabs } from "@/components/TemplateTabs";
 import { Button } from "@/components/ui/button";
 import { useGridInfo } from "@/hooks/useGridInfo";
-import { PriceTagService, type ConvertResult, type Mode } from "@/lib/bindings";
+import { PriceTagService, type ConvertResult, type Mode, type Template } from "@/lib/bindings";
 import { errorMessage } from "@/lib/errors";
+import { hasExtension } from "@/lib/path";
+
+/** What is wrong with the selected file for the given mode, if anything. */
+function fileProblem(path: string, mode: Mode, template: Template): string | null {
+  if (path === "") return null;
+  if (mode === "template" && template === "2x5") {
+    return hasExtension(path, ".xlsx") ? null : "Для шаблону 2×5 потрібен файл .xlsx.";
+  }
+  return hasExtension(path, ".pdf") ? null : "Для цього режиму потрібен файл PDF.";
+}
 
 export default function App() {
   const [inputPath, setInputPath] = useState("");
   const [mode, setMode] = useState<Mode>("grid");
+  const [template, setTemplate] = useState<Template>("3x7");
   const [width, setWidth] = useState("80");
   const [height, setHeight] = useState("60");
   const [converting, setConverting] = useState(false);
@@ -25,8 +37,12 @@ export default function App() {
   const sizeValid = tagWidthMm > 0 && tagHeightMm > 0;
   const grid = useGridInfo(tagWidthMm, tagHeightMm);
   const gridFits = grid !== null && grid.cols > 0 && grid.rows > 0;
+  const problem = fileProblem(inputPath, mode, template);
   const canConvert =
-    inputPath !== "" && !converting && (mode === "template" || (sizeValid && gridFits));
+    inputPath !== "" &&
+    problem === null &&
+    !converting &&
+    (mode === "template" || (sizeValid && gridFits));
 
   function resetOutcome() {
     setResult(null);
@@ -57,7 +73,7 @@ export default function App() {
     setConverting(true);
     resetOutcome();
     try {
-      setResult(await PriceTagService.Convert({ inputPath, mode, tagWidthMm, tagHeightMm }));
+      setResult(await PriceTagService.Convert({ inputPath, mode, template, tagWidthMm, tagHeightMm }));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -67,7 +83,12 @@ export default function App() {
 
   return (
     <main className="mx-auto flex min-h-screen max-w-md flex-col gap-6 p-6 pt-20">
-      <FilePicker path={inputPath} disabled={converting} onSelect={handleSelectFile} />
+      <FilePicker
+        path={inputPath}
+        problem={problem}
+        disabled={converting}
+        onSelect={handleSelectFile}
+      />
 
       <section className="space-y-4">
         <ModeTabs mode={mode} onChange={withReset(setMode)} />
@@ -81,7 +102,10 @@ export default function App() {
             onHeightChange={withReset(setHeight)}
           />
         ) : (
-          <TemplateDetails />
+          <>
+            <TemplateTabs template={template} onChange={withReset(setTemplate)} />
+            <TemplateDetails template={template} />
+          </>
         )}
       </section>
 
